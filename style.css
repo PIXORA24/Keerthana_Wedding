@@ -1,0 +1,938 @@
+/* ============================================================
+   KEERTHANA & SHRAVAN — WEDDING INVITATION
+   Single-page standalone invite with envelope animation
+   ============================================================ */
+
+/* ---------- RESET & BASE ---------- */
+
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  background: #080305;
+  color: #f6e6c2;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ---------- ENVELOPE SCREEN ---------- */
+
+#envelopeScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at 50% 40%, #1a0a10 0%, #0a0305 70%);
+  transition: opacity 0.8s ease 0.1s, visibility 0s 0.9s;
+}
+
+#envelopeScreen.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.envelope-glow {
+  position: absolute;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(212,175,55,0.09) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* ---------- BOKEH LIGHTS ---------- */
+
+.bokeh-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bokeh {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0;
+  animation: bokehFloat linear infinite, bokehPulse ease-in-out infinite;
+}
+
+/* Warm gold bokeh – visible soft blurred circles */
+.b1 { width: 140px; height: 140px; left: 5%;  top: 8%;
+      background: radial-gradient(circle, rgba(212,175,55,0.45) 0%, rgba(212,175,55,0.12) 40%, transparent 70%);
+      filter: blur(30px);
+      animation-duration: 18s, 5s; animation-delay: 0s, 0s; }
+.b2 { width: 200px; height: 200px; left: 68%; top: 3%;
+      background: radial-gradient(circle, rgba(200,160,40,0.35) 0%, rgba(200,160,40,0.08) 40%, transparent 70%);
+      filter: blur(40px);
+      animation-duration: 22s, 7s; animation-delay: -3s, -1s; }
+.b3 { width: 100px; height: 100px; left: 82%; top: 60%;
+      background: radial-gradient(circle, rgba(220,190,70,0.5) 0%, rgba(220,190,70,0.12) 40%, transparent 70%);
+      filter: blur(25px);
+      animation-duration: 15s, 4s; animation-delay: -7s, -2s; }
+.b4 { width: 220px; height: 220px; left: 10%; top: 65%;
+      background: radial-gradient(circle, rgba(190,150,50,0.3) 0%, rgba(190,150,50,0.06) 40%, transparent 70%);
+      filter: blur(45px);
+      animation-duration: 25s, 8s; animation-delay: -5s, -3s; }
+.b5 { width: 80px;  height: 80px;  left: 48%; top: 12%;
+      background: radial-gradient(circle, rgba(230,200,80,0.4) 0%, rgba(230,200,80,0.1) 40%, transparent 70%);
+      filter: blur(20px);
+      animation-duration: 16s, 5s; animation-delay: -10s, -1.5s; }
+.b6 { width: 170px; height: 170px; left: 30%; top: 78%;
+      background: radial-gradient(circle, rgba(180,140,40,0.3) 0%, rgba(180,140,40,0.06) 40%, transparent 70%);
+      filter: blur(35px);
+      animation-duration: 20s, 6s; animation-delay: -8s, -4s; }
+.b7 { width: 110px; height: 110px; left: 58%; top: 42%;
+      background: radial-gradient(circle, rgba(212,175,55,0.38) 0%, rgba(212,175,55,0.08) 40%, transparent 70%);
+      filter: blur(28px);
+      animation-duration: 19s, 5.5s; animation-delay: -12s, -2.5s; }
+.b8 { width: 180px; height: 180px; left: -8%; top: 38%;
+      background: radial-gradient(circle, rgba(200,165,50,0.32) 0%, rgba(200,165,50,0.06) 40%, transparent 70%);
+      filter: blur(38px);
+      animation-duration: 23s, 7s; animation-delay: -6s, -5s; }
+
+@keyframes bokehFloat {
+  0%   { transform: translate(0, 0) scale(1); }
+  25%  { transform: translate(30px, -20px) scale(1.05); }
+  50%  { transform: translate(-15px, 15px) scale(0.95); }
+  75%  { transform: translate(20px, 25px) scale(1.08); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+@keyframes bokehPulse {
+  0%, 100% { opacity: 0.4; }
+  50%      { opacity: 1; }
+}
+
+/* ---------- GOLD SPARKLE PARTICLES ---------- */
+
+.sparkle-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.sparkle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #f6e6c2;
+  box-shadow: 0 0 4px 1px rgba(212,175,55,0.6);
+  opacity: 0;
+  animation: sparkleDrift linear infinite, sparkleGlow ease-in-out infinite;
+}
+
+/* Cross/star rays for sparkles */
+.sparkle::before,
+.sparkle::after {
+  content: '';
+  position: absolute;
+  background: rgba(246,230,194,0.7);
+  border-radius: 1px;
+}
+
+.sparkle::before {
+  width: 1px;  height: 11px;
+  top: -4px;   left: 1px;
+}
+
+.sparkle::after {
+  width: 11px; height: 1px;
+  top: 1px;    left: -4px;
+}
+
+/* Scatter sparkles across the screen with varied timing */
+.s1  { left: 8%;  top: 12%; width: 2px; height: 2px;
+       animation-duration: 12s, 2.5s; animation-delay: 0s, 0s; }
+.s2  { left: 22%; top: 8%;  width: 3px; height: 3px;
+       animation-duration: 14s, 3s;   animation-delay: -2s, -0.5s; }
+.s3  { left: 45%; top: 5%;
+       animation-duration: 11s, 2s;   animation-delay: -5s, -1s; }
+.s4  { left: 78%; top: 15%; width: 2px; height: 2px;
+       animation-duration: 13s, 2.8s; animation-delay: -3s, -1.5s; }
+.s5  { left: 90%; top: 30%;
+       animation-duration: 15s, 3.2s; animation-delay: -7s, -0.8s; }
+.s6  { left: 12%; top: 50%; width: 2px; height: 2px;
+       animation-duration: 10s, 2.2s; animation-delay: -1s, -2s; }
+.s7  { left: 65%; top: 25%;
+       animation-duration: 16s, 3.5s; animation-delay: -9s, -1.2s; }
+.s8  { left: 35%; top: 70%; width: 4px; height: 4px;
+       animation-duration: 13s, 2.6s; animation-delay: -4s, -0.3s; }
+.s9  { left: 85%; top: 55%; width: 2px; height: 2px;
+       animation-duration: 11s, 2s;   animation-delay: -6s, -1.8s; }
+.s10 { left: 55%; top: 80%;
+       animation-duration: 14s, 3s;   animation-delay: -8s, -0.7s; }
+.s11 { left: 3%;  top: 35%;
+       animation-duration: 12s, 2.4s; animation-delay: -2.5s, -1.4s; }
+.s12 { left: 70%; top: 75%; width: 2px; height: 2px;
+       animation-duration: 15s, 3.3s; animation-delay: -10s, -2.2s; }
+.s13 { left: 40%; top: 40%; width: 4px; height: 4px;
+       animation-duration: 13s, 2.7s; animation-delay: -3.5s, -0.9s; }
+.s14 { left: 18%; top: 85%;
+       animation-duration: 11s, 2.1s; animation-delay: -7.5s, -1.6s; }
+.s15 { left: 92%; top: 70%; width: 2px; height: 2px;
+       animation-duration: 14s, 3.1s; animation-delay: -5.5s, -0.4s; }
+
+.s1::before, .s1::after,
+.s4::before, .s4::after,
+.s6::before, .s6::after,
+.s9::before, .s9::after,
+.s12::before, .s12::after,
+.s15::before, .s15::after {
+  display: none; /* Only some sparkles get the star/cross shape */
+}
+
+@keyframes sparkleDrift {
+  0%   { transform: translate(0, 0); }
+  25%  { transform: translate(8px, -15px); }
+  50%  { transform: translate(-5px, -30px); }
+  75%  { transform: translate(12px, -45px); }
+  100% { transform: translate(0, -60px); }
+}
+
+@keyframes sparkleGlow {
+  0%, 100% { opacity: 0; }
+  15%      { opacity: 0.3; }
+  50%      { opacity: 1; }
+  85%      { opacity: 0.3; }
+}
+
+/* ---------- ENVELOPE ---------- */
+
+.envelope-wrapper {
+  position: relative;
+  z-index: 1;
+}
+
+.envelope {
+  position: relative;
+  width: 280px;
+  height: 190px;
+  cursor: pointer;
+  perspective: 1000px;
+  animation: envelopeFloat 3s ease-in-out infinite;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@keyframes envelopeFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-10px) rotate(0.5deg); }
+}
+
+.envelope.opening {
+  animation-play-state: paused;
+}
+
+/* Back face */
+.envelope-bg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(155deg, #f5edd6 0%, #e8d5b0 40%, #dcc8a0 100%);
+  border-radius: 8px;
+  box-shadow:
+    0 20px 60px rgba(0,0,0,0.6),
+    0 0 0 1px rgba(212,175,55,0.15),
+    inset 0 1px 0 rgba(255,255,255,0.3);
+}
+
+/* Gold inset border */
+.envelope-bg::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(212,175,55,0.2);
+  border-radius: 5px;
+  pointer-events: none;
+}
+
+/* Inner shadow for depth */
+.envelope-inner-shadow {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  box-shadow: inset 0 -5px 15px rgba(160,130,80,0.12);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Letter / card inside */
+.envelope-letter {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 10%;
+  bottom: 16%;
+  background: linear-gradient(to bottom, #fffef8, #f8f3ea);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 8px;
+  z-index: 2;
+  transform: translateY(0);
+  transition:
+    transform 0.7s cubic-bezier(0.23, 1, 0.32, 1) 0.4s,
+    opacity   0.3s ease 0.9s;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+}
+
+.envelope.opening .envelope-letter {
+  transform: translateY(-170%);
+  opacity: 0;
+}
+
+.letter-invite {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 9px;
+  font-weight: 400;
+  color: #9a8a7a;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+
+.letter-names {
+  font-family: 'Great Vibes', cursive;
+  font-size: 22px;
+  color: #3a2a1a;
+  line-height: 1.1;
+}
+
+.letter-amp {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 13px;
+  font-weight: 300;
+  color: #d4af37;
+  line-height: 1;
+}
+
+.letter-subtitle {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 8px;
+  font-weight: 400;
+  color: #9a8a7a;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-top: 3px;
+}
+
+/* Front of envelope (V-fold) */
+.envelope-front {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 100%;
+  background: linear-gradient(170deg, #f0e4c8 0%, #e5d4aa 60%, #dcc8a0 100%);
+  clip-path: polygon(0 42%, 50% 72%, 100% 42%, 100% 100%, 0 100%);
+  border-radius: 0 0 8px 8px;
+  z-index: 3;
+}
+
+/* Inner V-line shadow on front */
+.envelope-front::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(170deg, rgba(0,0,0,0.04) 0%, transparent 50%);
+  clip-path: polygon(0 42%, 50% 72%, 100% 42%, 100% 100%, 0 100%);
+}
+
+/* Top flap */
+.envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 58%;
+  background: linear-gradient(180deg, #ecdbb5 0%, #e5d0a5 100%);
+  clip-path: polygon(0 0, 50% 100%, 100% 0);
+  transform-origin: top center;
+  transform: rotateX(0deg);
+  transition: transform 0.7s cubic-bezier(0.45, 0, 0.55, 1);
+  z-index: 5;
+  border-radius: 8px 8px 0 0;
+}
+
+.envelope-flap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255,255,255,0.1) 0%, transparent 60%);
+  clip-path: polygon(0 0, 50% 100%, 100% 0);
+}
+
+.envelope.opening .envelope-flap {
+  transform: rotateX(180deg);
+  z-index: 0;
+}
+
+/* Wax seal */
+.wax-seal {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 48px;
+  height: 48px;
+  background: radial-gradient(circle at 38% 35%, #c0392b 0%, #962d22 45%, #7a1a1a 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 6;
+  box-shadow:
+    0 4px 15px rgba(0,0,0,0.5),
+    inset 0 2px 3px rgba(255,180,180,0.15),
+    inset 0 -3px 6px rgba(0,0,0,0.3);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+/* Seal scalloped edge */
+.wax-seal::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, #b03528 0%, #8a2218 100%);
+  z-index: -1;
+  mask-image: radial-gradient(circle, transparent 21px, black 21px);
+  -webkit-mask-image: radial-gradient(circle, transparent 21px, black 21px);
+}
+
+.seal-text {
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: #f5e6c8;
+  letter-spacing: 0.5px;
+}
+
+.seal-heart {
+  color: #f5daca;
+  font-size: 9px;
+  vertical-align: middle;
+  margin: 0 1px;
+}
+
+.envelope.opening .wax-seal {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.2) rotate(60deg);
+}
+
+/* ---------- GOLDEN BURST ---------- */
+
+#goldenBurst {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: radial-gradient(circle at center, rgba(212,175,55,0.35) 0%, rgba(212,175,55,0.08) 40%, transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+
+#goldenBurst.active {
+  opacity: 1;
+}
+
+/* ---------- NAVIGATION DIM ---------- */
+
+#navDim {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0);
+  pointer-events: none;
+  z-index: 9999;
+  transition: background 0.4s ease;
+}
+
+#navDim.active {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- MAIN CONTENT ---------- */
+
+#mainContent {
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+#mainContent.visible {
+  opacity: 1;
+}
+
+/* ---------- EVENT SECTIONS (shared) ---------- */
+
+.event-section {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  overflow: hidden;
+}
+
+/* ---------- WEDDING SECTION (Full-screen video) ---------- */
+
+.wedding-section {
+  background: #000;
+}
+
+.wedding-section video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+.video-gradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    transparent 25%,
+    rgba(0,0,0,0.08) 40%,
+    rgba(0,0,0,0.35) 60%,
+    rgba(0,0,0,0.75) 80%,
+    rgba(8,3,5,0.95) 95%,
+    #080305 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+.wedding-info {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 0 24px 40px;
+  text-align: center;
+  animation: weddingInfoIn 1s ease 0.3s both;
+}
+
+@keyframes weddingInfoIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- MEHENDI SECTION ---------- */
+
+.mehendi-section {
+  background: radial-gradient(ellipse at 50% 30%, #0f2a1a 0%, #081a0f 60%, #060f0a 100%);
+  justify-content: center;
+}
+
+/* ---------- RECEPTION SECTION ---------- */
+
+.reception-section {
+  background: radial-gradient(ellipse at 50% 30%, #101a30 0%, #0a0f20 60%, #06091a 100%);
+  justify-content: center;
+}
+
+/* Subtle dot pattern for non-video sections */
+.section-pattern {
+  position: absolute;
+  inset: 0;
+  opacity: 0.025;
+  background-image:
+    radial-gradient(circle, rgba(212,175,55,1) 0.8px, transparent 0.8px);
+  background-size: 32px 32px;
+  pointer-events: none;
+}
+
+/* ---------- TYPOGRAPHY (shared) ---------- */
+
+.section-title {
+  font-family: 'Cinzel', serif;
+  font-size: 24px;
+  font-weight: 500;
+  color: #f6e6c2;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+/* Gold ornament line */
+.ornament-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.ornament-line::before,
+.ornament-line::after {
+  content: '';
+  width: 40px;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(212,175,55,0.5), transparent);
+}
+
+.ornament-diamond {
+  display: block;
+  width: 6px;
+  height: 6px;
+  background: #d4af37;
+  transform: rotate(45deg);
+  opacity: 0.6;
+}
+
+.info-datetime {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px;
+  font-weight: 400;
+  color: rgba(246,230,194,0.9);
+  margin-bottom: 8px;
+}
+
+.info-sep {
+  margin: 0 8px;
+  color: #d4af37;
+}
+
+.info-venue {
+  font-family: 'Cinzel', serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(246,230,194,0.85);
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+
+.info-address {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 14px;
+  font-weight: 300;
+  color: rgba(246,230,194,0.55);
+  margin-bottom: 20px;
+}
+
+/* ---------- EVENT CARDS (Mehendi / Reception) ---------- */
+
+.event-card {
+  position: relative;
+  z-index: 1;
+  width: 88%;
+  max-width: 370px;
+  padding: 44px 28px 40px;
+  background: rgba(255,255,255,0.035);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(212,175,55,0.12);
+  border-radius: 24px;
+  text-align: center;
+  box-shadow:
+    0 24px 64px rgba(0,0,0,0.3),
+    inset 0 1px 0 rgba(255,255,255,0.04);
+}
+
+.card-accent {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 50px;
+  height: 1.5px;
+  background: linear-gradient(to right, transparent, #d4af37, transparent);
+}
+
+.card-accent.top    { top: 0; border-radius: 0 0 2px 2px; }
+.card-accent.bottom { bottom: 0; border-radius: 2px 2px 0 0; }
+
+/* ---------- ACTION BUTTONS ---------- */
+
+.event-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px;
+  border-radius: 30px;
+  background: rgba(212,175,55,0.08);
+  border: 1px solid rgba(212,175,55,0.35);
+  color: #f6e6c2;
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Subtle sweep on buttons */
+.action-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    120deg,
+    transparent,
+    rgba(255,255,255,0.2),
+    transparent
+  );
+  transform: skewX(-25deg);
+  animation: btnSweep 5s ease-in-out -5s infinite;
+}
+
+@keyframes btnSweep {
+  0%   { left: -120%; }
+  18%  { left: 140%; }
+  100% { left: 140%; }
+}
+
+.action-btn:active {
+  transform: scale(0.95);
+  background: rgba(212,175,55,0.18);
+  box-shadow: 0 0 18px rgba(212,175,55,0.25);
+}
+
+.btn-icon {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.btn-label {
+  line-height: 1;
+}
+
+/* ---------- SOUND TOGGLE ---------- */
+
+.sound-btn {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 100;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(212,175,55,0.25);
+  background: rgba(0,0,0,0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #f6e6c2;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease, opacity 0.4s ease, visibility 0.4s ease;
+  opacity: 0;
+  visibility: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sound-btn.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.sound-btn:active {
+  transform: scale(0.88);
+}
+
+/* ---------- SCROLL HINT ---------- */
+
+.scroll-hint {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  opacity: 0;
+  animation: scrollFadeIn 0.6s ease 2s forwards, scrollBounce 2.5s ease-in-out 2s infinite;
+}
+
+.scroll-label {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: rgba(246,230,194,0.45);
+}
+
+.scroll-chevron {
+  font-size: 20px;
+  color: rgba(212,175,55,0.45);
+  transform: rotate(90deg);
+  line-height: 1;
+}
+
+@keyframes scrollFadeIn {
+  to { opacity: 1; }
+}
+
+@keyframes scrollBounce {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50%      { transform: translateX(-50%) translateY(5px); }
+}
+
+/* ---------- SCROLL REVEAL ---------- */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ---------- STUDIO FOOTER ---------- */
+
+.studio-footer {
+  padding: 48px 0 40px;
+  text-align: center;
+  background: linear-gradient(to bottom, transparent 0%, rgba(8,3,5,0.5) 100%);
+}
+
+/* Inherit bg from last section */
+.reception-section ~ .studio-footer {
+  background: radial-gradient(ellipse at 50% 100%, #0a0f20, #06091a);
+}
+
+.studio-link {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+  opacity: 0.55;
+  transition: opacity 0.3s ease;
+}
+
+.studio-link:active {
+  opacity: 0.8;
+}
+
+.studio-label {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: rgba(246,230,194,0.5);
+}
+
+.studio-name {
+  font-family: 'Cinzel', serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: #d4af37;
+  letter-spacing: 1.5px;
+}
+
+/* ---------- HIDDEN UTILITY ---------- */
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- RESPONSIVE ---------- */
+
+@media (max-width: 360px) {
+  .envelope {
+    width: 250px;
+    height: 170px;
+  }
+
+  .wax-seal {
+    width: 42px;
+    height: 42px;
+  }
+
+  .seal-text {
+    font-size: 10px;
+  }
+
+  .letter-names {
+    font-size: 19px;
+  }
+
+  .section-title {
+    font-size: 20px;
+  }
+
+  .event-card {
+    padding: 36px 22px 32px;
+  }
+
+  .action-btn {
+    padding: 9px 14px;
+    font-size: 10px;
+  }
+}
+
+@media (min-width: 768px) {
+  .envelope {
+    width: 340px;
+    height: 230px;
+  }
+
+  .wax-seal {
+    width: 56px;
+    height: 56px;
+  }
+
+  .seal-text {
+    font-size: 13px;
+  }
+
+  .letter-names {
+    font-size: 28px;
+  }
+
+  .letter-amp {
+    font-size: 16px;
+  }
+
+  .section-title {
+    font-size: 28px;
+  }
+
+  .event-card {
+    max-width: 440px;
+    padding: 52px 36px 48px;
+  }
+}
